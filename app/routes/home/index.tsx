@@ -4,14 +4,14 @@ import { Link } from "react-router";
 import type { CoopSensor, GardenDevice, GardenSensor, GerminatorSensor } from "~/types";
 import { formatCoopDate, coopDateFormatter } from "~/utils/dateFormatter";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_: Route.MetaArgs) {
   return [
     { title: "Data Tom.Camp" },
     { name: "description", content: "Random data from random sensors." },
   ];
 }
 
-export async function loader(_: Route.LoaderArgs): Promise<any> {
+export async function loader(_: Route.LoaderArgs) {
   const gardenDeviceIds = (import.meta.env.VITE_GARDEN_NET_DEVICE_IDS ?? "")
     .split(",")
     .map((id: string) => id.trim())
@@ -92,7 +92,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const gardenHasDevices = Array.isArray(gardenLatest) && gardenLatest.length > 0;
   const gardenMostRecent = gardenHasDevices
     ? gardenLatest.reduce(
-        (latest: { deviceId: string; reading: any } | null, d: { deviceId: string; reading: any }) => {
+        (latest: { deviceId: string; reading: GardenSensor | null } | null, d: { deviceId: string; reading: GardenSensor | null }) => {
           if (!d.reading) return latest;
           if (!latest?.reading) return d;
           return new Date(d.reading.created_date) > new Date(latest.reading.created_date) ? d : latest;
@@ -235,7 +235,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="px-4 py-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {gardenLatest.map(
-                  ({ deviceId, name, reading }: { deviceId: string; name: string; reading: any }) =>
+                  ({ deviceId, name, reading }: { deviceId: string; name: string; reading: GardenSensor | null }) =>
                     reading ? (
                       <React.Fragment key={deviceId}>
                         <p className="col-span-2 sm:col-span-3 text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">{name}</p>

@@ -4,14 +4,14 @@ import GardenSoilChart from "~/components/GardenSoilChart";
 import type { GardenDevice, GardenSensor } from "~/types";
 import { formatCoopDate } from "~/utils/dateFormatter";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_: Route.MetaArgs) {
   return [
     { title: "Garden.net — Tom.Camp" },
     { name: "description", content: "Garden soil sensor network." },
   ];
 }
 
-export async function loader(_: Route.LoaderArgs): Promise<any> {
+export async function loader(_: Route.LoaderArgs) {
   const rawIds = import.meta.env.VITE_GARDEN_NET_DEVICE_IDS ?? "";
   const deviceIds: string[] = rawIds
     .split(",")

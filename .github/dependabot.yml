@@ -1,0 +1,86 @@
+# Commit messages follow Conventional Commits (@commitlint/config-conventional):
+#   npm runtime deps -> chore(deps): bump ...
+#   npm dev deps     -> chore(deps-dev): bump ...
+#   GitHub Actions   -> ci(deps): bump ...
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    # Wait for new releases to settle before proposing them (security updates
+    # ignore cooldowns and still open immediately).
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+      include: scope
+    # A dependency joins the first group it matches, so the lockstep groups
+    # (all update types, majors included) must come before npm-minor-patch.
+    # Each one holds packages whose peer ranges pin each other's major, which
+    # fail `npm ci` with ERESOLVE when Dependabot bumps them one at a time.
+    groups:
+      react-router:
+        patterns:
+          - 'react-router'
+          - '@react-router/*'
+      # Groups apply only to version updates unless they say otherwise. The react-router
+      # packages pin each other's exact version, so a security update that bumps only
+      # react-router cannot resolve and the Dependabot job hangs until it is cancelled.
+      react-router-security:
+        applies-to: security-updates
+        patterns:
+          - 'react-router'
+          - '@react-router/*'
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      eslint:
+        patterns:
+          - 'eslint'
+          - '@eslint/js'
+          - 'typescript-eslint'
+          - 'eslint-plugin-react*'
+      tailwind:
+        patterns:
+          - 'tailwindcss'
+          - '@tailwindcss/*'
+      commitlint:
+        patterns:
+          - '@commitlint/*'
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # @types/node must match the Node runtime's major. Bump it by hand along
+      # with NODE_VERSION in .github/workflows/, .nvmrc, `engines` in
+      # package.json and the Dockerfile's node image.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - '*'

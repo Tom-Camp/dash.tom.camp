@@ -9,20 +9,14 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
 
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v10.0.3
-    hooks:
-      - id: eslint
-        files: '\.(js|jsx|ts|tsx)$'
-        additional_dependencies:
-          - 'eslint@8.57.0'
-          - '@typescript-eslint/parser@7.18.0'
-          - '@typescript-eslint/eslint-plugin@7.18.0'
-          - 'eslint-plugin-react@7.37.0'
-          - 'eslint-plugin-react-hooks@4.6.2'
-
   - repo: local
     hooks:
+      # Uses the project's ESLint 9 and plugins (eslint.config.js), the same as `npm run lint` in CI.
+      - id: eslint
+        name: ESLint
+        entry: npx eslint --max-warnings=0 --no-warn-ignored
+        language: system
+        files: '\.(js|jsx|ts|tsx)$'
       - id: tsc-type-check
         name: TypeScript type check
         entry: npx tsc --noEmit

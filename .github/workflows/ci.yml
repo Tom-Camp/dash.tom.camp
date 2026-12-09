@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  # deploy.yml calls this so an image is only pushed for a commit that passed.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# When deploy.yml calls this, github.workflow is the caller's name; the -ci suffix keeps
+# this group distinct from deploy.yml's own, which would otherwise wait on itself.
+concurrency:
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Keep in step with .nvmrc, `engines` and @types/node in package.json, and the Dockerfile.
+  NODE_VERSION: '24'
+
+jobs:
+  verify:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Same checks the pre-commit hooks run locally, which can be skipped.
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run typecheck
+      - run: npm run build
