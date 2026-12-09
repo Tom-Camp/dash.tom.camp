@@ -4,9 +4,9 @@ import CoopHumidityChart from "~/components/CoopHumidityChart";
 import CoopVocChart from "~/components/CoopVocChart";
 import { Card } from "~/components/Card";
 import { CoopHeader } from "~/components/CoopHeader";
-import type {CoopSensor, GerminatorSensor} from "~/types";
+import type { CoopSensor } from "~/types";
 
-export async function loader(_: Route.LoaderArgs): Promise<any> {
+export async function loader(_: Route.LoaderArgs) {
   const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/data/device/${import.meta.env.VITE_NULAY_DEVICE_ID}?limit=24`);
   const data = await response.json();
     let readings: CoopSensor[];
