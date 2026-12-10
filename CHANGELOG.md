@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.1](https://github.com/Tom-Camp/dash.tom.camp/compare/v1.1.0...v1.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump React Router to 7.18.7 and tune Dependabot ([3713898](https://github.com/Tom-Camp/dash.tom.camp/commit/3713898c0e3c269a4bc83e17295f4ea22567771a)), closes [#24](https://github.com/Tom-Camp/dash.tom.camp/issues/24)
+
+## 1.0.0 (2026-05-22)
+
 ## 1.1.0 (2026-06-22)
 
 
